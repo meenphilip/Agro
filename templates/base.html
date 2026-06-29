@@ -1,0 +1,75 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}AgroMart{% endblock %}</title>
+
+    <!-- Tailwind CSS (CDN — swap for a build step in production) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- HTMX -->
+    <script
+      src="https://unpkg.com/htmx.org@2.0.4"
+      integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+"
+      crossorigin="anonymous"
+    ></script>
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body
+    class="bg-gray-50 text-gray-900 min-h-screen flex flex-col"
+    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+  >
+    <!-- Navbar -->
+    <nav class="bg-green-700 text-white shadow">
+      <div
+        class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <a
+          href="{% url 'products:home' %}"
+          class="text-xl font-bold tracking-wide"
+          >🌿 AgroMart</a
+        >
+        <div class="space-x-4 text-sm">
+          {% if user.is_authenticated %}
+          <span>{{ user.email }}</span>
+          {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="hover:underline">Admin</a>
+          {% endif %}
+          <a href="#" class="hover:underline">Logout</a>
+          {% else %}
+          <a href="#" class="hover:underline">Login</a>
+          <a href="#" class="hover:underline">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <!-- Flash messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 mt-4 space-y-2">
+      {% for message in messages %}
+      <div
+        class="p-3 rounded {% if message.tags == 'success' %}bg-green-100 text-green-800 {% elif message.tags == 'error' %}bg-red-100 text-red-800 {% else %}bg-yellow-100 text-yellow-800{% endif %}"
+      >
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main content -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 text-center py-4 text-sm">
+      &copy; 2026 AgroMart. All rights reserved.
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
